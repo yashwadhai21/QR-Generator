@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>QR Code Generator</h1>
+            <p>Enter a URL to generate a QR code that redirects to that website</p>
+        </header>
+
+        <main>
+            <form action="/generate" method="POST" class="form">
+                <div class="input-group">
+                    <label for="url">Enter URL:</label>
+                    <input 
+                        type="text" 
+                        id="url" 
+                        name="url" 
+                        placeholder="https://example.com or example.com"
+                        value="<%= url || '' %>"
+                        required
+                    >
+                </div>
+                <button type="submit" class="btn-generate">Generate QR Code</button>
+            </form>
+
+            <% if (error) { %>
+                <div class="error">
+                    <p><%= error %></p>
+                </div>
+            <% } %>
+
+            <% if (qrCode) { %>
+                <div class="result">
+                    <h2>Your QR Code</h2>
+                    <div class="qr-container">
+                        <img src="<%= qrCode %>" alt="QR Code" class="qr-image">
+                    </div>
+                    <div class="url-info">
+                        <p><strong>URL:</strong> <a href="<%= url %>" target="_blank"><%= url %></a></p>
+                        <p class="instruction">Scan this QR code with your phone to visit the URL</p>
+                    </div>
+                    <div class="actions">
+                        <button onclick="downloadQR()" class="btn-download">Download QR Code</button>
+                        <button onclick="generateNew()" class="btn-new">Generate New</button>
+                    </div>
+                </div>
+            <% } %>
+        </main>
+
+        <footer>
+            <p>Scan the generated QR code with your phone camera to visit the URL</p>
+        </footer>
+    </div>
+
+    <script>
+        function downloadQR() {
+            const qrImage = document.querySelector('.qr-image');
+            if (qrImage) {
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = qrImage.src;
+                link.click();
+            }
+        }
+
+        function generateNew() {
+            document.getElementById('url').value = '';
+            window.location.href = '/';
+        }
+
+        // Auto-focus on URL input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('url').focus();
+        });
+    </script>
+</body>
+</html>
